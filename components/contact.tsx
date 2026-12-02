@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { whatsappUrlWithMessage } from "@/lib/utils";
+import { cn, whatsappUrlWithMessage } from "@/lib/utils";
 
 const CONTACT_INFO = [
   {
@@ -32,19 +32,81 @@ const CONTACT_INFO = [
   },
 ];
 
+type ExperienceId = "nunca" | "poco" | "ya";
+
+const EXPERIENCE: { id: ExperienceId; label: string; suggested: string }[] = [
+  { id: "nunca", label: "Nunca he manejado", suggested: "Avanzado" },
+  { id: "poco", label: "He manejado un poco", suggested: "Básico" },
+  { id: "ya", label: "Ya manejo, busco mi licencia", suggested: "Express" },
+];
+
+const NOT_SURE = "Aún no sé, recomiéndenme";
+const PACKAGE_OPTIONS = ["Express", "Básico", "Avanzado", "Élite", "Premium", NOT_SURE];
+
+const WHEN_OPTIONS = ["Esta semana", "Este mes", "Solo estoy cotizando"];
+
+function Chip({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        "rounded-xl border px-4 py-2.5 text-left text-sm transition-all duration-200",
+        selected
+          ? "border-lime-500 bg-lime-500/10 font-semibold text-navy-900"
+          : "border-ink-100 text-ink-700 hover:border-navy-900/20"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function Contact() {
   const [name, setName] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [interest, setInterest] = React.useState("");
+  const [experience, setExperience] = React.useState<ExperienceId | null>(null);
+  const [pkg, setPkg] = React.useState<string | null>(null);
+  const [when, setWhen] = React.useState<string | null>(null);
   const [message, setMessage] = React.useState("");
+  const [error, setError] = React.useState("");
+
+  // Si la persona no ha elegido paquete, sugerimos uno según su nivel.
+  const pkgTouched = React.useRef(false);
+
+  const pickExperience = (id: ExperienceId) => {
+    setExperience(id);
+    setError("");
+    if (!pkgTouched.current) {
+      setPkg(EXPERIENCE.find((e) => e.id === id)!.suggested);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const text = `Hola, mi nombre es ${name || "—"}.
-Teléfono de contacto: ${phone || "—"}
-Paquete de interés: ${interest || "—"}
-Mensaje: ${message || "Quiero más información sobre las clases de manejo"}`;
-    window.open(whatsappUrlWithMessage(text), "_blank", "noopener,noreferrer");
+    if (!experience || !pkg || !when) {
+      setError("Elige tu nivel, el paquete y cuándo quieres empezar.");
+      return;
+    }
+    const level = EXPERIENCE.find((x) => x.id === experience)!.label;
+    const lines = [
+      `Hola, soy ${name.trim()}.`,
+      pkg === NOT_SURE
+        ? "Quiero que me ayuden a elegir un paquete."
+        : `Quiero información del paquete ${pkg}.`,
+      `Nivel: ${level}.`,
+      `Quiero empezar: ${when.toLowerCase()}.`,
+    ];
+    if (message.trim()) lines.push(`Comentario: ${message.trim()}`);
+    window.open(whatsappUrlWithMessage(lines.join("\n")), "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -65,8 +127,8 @@ Mensaje: ${message || "Quiero más información sobre las clases de manejo"}`;
             Da el primer paso hoy mismo
           </h2>
           <p className="mt-4 max-w-md text-[17px] leading-relaxed text-white/60">
-            Completa el formulario o escríbenos directo por WhatsApp. Te
-            respondemos el mismo día.
+            Cuéntanos tu nivel y qué paquete te interesa, y te respondemos el
+            mismo día.
           </p>
 
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -101,62 +163,103 @@ Mensaje: ${message || "Quiero más información sobre las clases de manejo"}`;
           transition={{ duration: 0.5 }}
           className="rounded-3xl border border-white/10 bg-white p-8 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.6)] md:p-10"
         >
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="name">Nombre</Label>
-              <Input
-                id="name"
-                placeholder="¿Cómo te llamas?"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="phone">Teléfono</Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="81 0000 0000"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-col gap-2">
-            <Label htmlFor="interest">Paquete de interés</Label>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="name">Nombre</Label>
             <Input
-              id="interest"
-              placeholder="Express, Básico, Avanzado, Élite o Premium"
-              value={interest}
-              onChange={(e) => setInterest(e.target.value)}
+              id="name"
+              placeholder="¿Cómo te llamas?"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
             />
           </div>
 
-          <div className="mt-5 flex flex-col gap-2">
-            <Label htmlFor="message">Mensaje</Label>
+          <fieldset className="mt-6">
+            <legend className="text-sm font-medium text-navy-900">
+              ¿Has manejado antes?
+            </legend>
+            <div className="mt-2 flex flex-col gap-2">
+              {EXPERIENCE.map((option) => (
+                <Chip
+                  key={option.id}
+                  selected={experience === option.id}
+                  onClick={() => pickExperience(option.id)}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="mt-6">
+            <legend className="text-sm font-medium text-navy-900">
+              Paquete de interés
+            </legend>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {PACKAGE_OPTIONS.map((option) => (
+                <Chip
+                  key={option}
+                  selected={pkg === option}
+                  onClick={() => {
+                    pkgTouched.current = true;
+                    setPkg(option);
+                    setError("");
+                  }}
+                >
+                  {option}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="mt-6">
+            <legend className="text-sm font-medium text-navy-900">
+              ¿Cuándo quieres empezar?
+            </legend>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {WHEN_OPTIONS.map((option) => (
+                <Chip
+                  key={option}
+                  selected={when === option}
+                  onClick={() => {
+                    setWhen(option);
+                    setError("");
+                  }}
+                >
+                  {option}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="mt-6 flex flex-col gap-2">
+            <Label htmlFor="message">Algo más que debamos saber (opcional)</Label>
             <Textarea
               id="message"
-              placeholder="Cuéntanos tu horario ideal y tu nivel de experiencia"
+              placeholder="Por ejemplo, tu horario ideal"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />
           </div>
 
+          {error && (
+            <p role="alert" className="mt-4 text-sm font-medium text-orange-600">
+              {error}
+            </p>
+          )}
+
           <Button
             type="submit"
             size="lg"
             variant="primary"
-            className="btn-shine mt-7 w-full shadow-[0_10px_30px_-8px_rgba(198,250,60,0.55)]"
+            className="btn-shine mt-6 w-full shadow-[0_10px_30px_-8px_rgba(198,250,60,0.55)]"
           >
-            Enviar por WhatsApp
+            Continuar en WhatsApp
             <Send className="h-4 w-4" />
           </Button>
 
           <p className="mt-4 text-center text-xs text-ink-300">
-            Al enviar, abriremos WhatsApp con tu información lista para enviar.
+            Se abrirá WhatsApp con tus respuestas listas para enviarnos.
           </p>
         </motion.form>
       </div>
