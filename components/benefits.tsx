@@ -6,12 +6,18 @@ import {
   CarFront,
   HeartHandshake,
   MapPinned,
-  ShieldCheck,
+  ReceiptText,
   UserRoundCheck,
 } from "lucide-react";
 import { SpotlightCard } from "@/components/spotlight-card";
 
 const BENEFITS = [
+  {
+    icon: HeartHandshake,
+    title: "Especialistas en principiantes",
+    description:
+      "Si nunca has tocado un volante o le tienes miedo a manejar, este es el lugar para ti. Atención personalizada, no de fábrica.",
+  },
   {
     icon: UserRoundCheck,
     title: "Instructores certificados",
@@ -37,24 +43,19 @@ const BENEFITS = [
       "Pasamos por ti en tu casa, oficina o escuela dentro del área metropolitana.",
   },
   {
-    icon: HeartHandshake,
-    title: "A tu propio ritmo",
+    icon: ReceiptText,
+    title: "Transparencia total",
     description:
-      "Sin comparaciones ni juicios. Cada alumno avanza según su confianza y necesidad.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Preparación para tu examen",
-    description:
-      "Te preparamos también en teoría y trámite para que obtengas tu licencia sin contratiempos.",
+      "Sin letras chiquitas ni cobros sorpresa. Sabes desde el inicio qué incluye tu paquete.",
   },
 ];
 
 export function Benefits() {
   return (
-    <section id="beneficios" className="relative overflow-hidden bg-white py-24 md:py-32">
-      <div className="pointer-events-none absolute -left-32 top-24 h-[380px] w-[380px] rounded-full bg-lime-500/[0.07] blur-[120px]" />
-      <div className="pointer-events-none absolute -right-24 bottom-0 h-[320px] w-[320px] rounded-full bg-orange-500/[0.06] blur-[120px]" />
+    <section
+      id="por-que-elegirnos"
+      className="relative overflow-hidden bg-white py-24 md:py-32"
+    >
 
       <div className="container relative">
         <div className="mx-auto max-w-2xl text-center">
@@ -64,7 +65,7 @@ export function Benefits() {
             viewport={{ once: true }}
             className="section-eyebrow text-orange-600"
           >
-            Beneficios
+            ¿Por qué elegirnos?
           </motion.span>
           <motion.h2
             initial={{ opacity: 0, y: 12 }}
@@ -73,7 +74,7 @@ export function Benefits() {
             transition={{ delay: 0.05 }}
             className="mt-4 text-balance font-display text-3xl font-bold tracking-tight text-navy-900 md:text-[2.75rem]"
           >
-            Todo lo que necesitas para aprender a manejar bien
+            La escuela de manejo pensada para quienes empiezan desde cero
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -82,8 +83,8 @@ export function Benefits() {
             transition={{ delay: 0.1 }}
             className="mt-4 text-[17px] leading-relaxed text-ink-500"
           >
-            Diseñamos cada clase pensando en tu comodidad, tu seguridad y tu
-            confianza al volante.
+            Sabemos que aprender a manejar puede dar nervios. Por eso todo
+            nuestro método está pensado para que te sientas en control, siempre.
           </motion.p>
         </div>
 

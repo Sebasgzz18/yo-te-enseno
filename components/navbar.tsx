@@ -8,15 +8,13 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+const SIMULACRO_HREF = "/simulacro-examen-manejo-monterrey";
+
 const LINKS = [
-  { href: "/#beneficios", label: "Beneficios" },
-  { href: "/#por-que-elegirnos", label: "Por qué elegirnos" },
   { href: "/#paquetes", label: "Paquetes" },
   { href: "/#como-funciona", label: "Cómo funciona" },
-  { href: "/simulacro-examen-manejo-monterrey", label: "Simulacro de examen" },
-  { href: "/#testimonios", label: "Testimonios" },
-  { href: "/#galeria", label: "Galería" },
-  { href: "/#preguntas-frecuentes", label: "FAQ" },
+  { href: "/#testimonios", label: "Opiniones" },
+  { href: "/#preguntas-frecuentes", label: "Preguntas" },
   { href: "/#contacto", label: "Contacto" },
 ];
 
@@ -69,7 +67,7 @@ export function Navbar() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <Button asChild size="sm" variant="primary" className="btn-shine">
-            <a href="/#paquetes">Ver paquetes</a>
+            <a href={SIMULACRO_HREF}>Simulacro gratis</a>
           </Button>
         </div>
 
@@ -106,8 +104,8 @@ export function Navbar() {
                 </motion.a>
               ))}
               <Button asChild size="default" variant="primary" className="mt-2">
-                <a href="/#paquetes" onClick={() => setOpen(false)}>
-                  Ver paquetes
+                <a href={SIMULACRO_HREF} onClick={() => setOpen(false)}>
+                  Simulacro gratis
                 </a>
               </Button>
             </div>

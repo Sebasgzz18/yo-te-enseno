@@ -2,14 +2,22 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowRight, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { WhatsAppButton } from "@/components/whatsapp-button";
 import { AnimatedCounter } from "@/components/animated-counter";
 
-const STATS = [
+const GOOGLE_MAPS_URL =
+  "https://www.google.com/maps/place/Yo+Te+Ense%C3%B1o-Escuela+de+Manejo/@25.7632509,-100.4136749,17z";
+
+const STATS: {
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+  count: boolean;
+}[] = [
   { value: 1200, suffix: "+", label: "alumnos titulados", count: true },
-  { value: 5.0, suffix: "/5", label: "calificación en Google", decimals: 1, count: false },
+  { value: 1999, prefix: "$", label: "paquetes desde (MXN)", count: false },
   { value: 100, suffix: "%", label: "autos con doble pedal", count: false },
 ];
 
@@ -19,51 +27,10 @@ export function Hero() {
       id="inicio"
       className="relative overflow-hidden bg-navy-900 pb-28 pt-40 md:pb-40 md:pt-48"
     >
-      {/* Fondo: mesh gradient + grano + grid */}
-      <div className="pointer-events-none absolute inset-0 bg-grid-faint bg-noise opacity-60" />
-      <div className="pointer-events-none absolute inset-0 bg-grain" />
-      <div className="pointer-events-none absolute -top-40 right-[-8%] h-[560px] w-[560px] animate-blob rounded-full bg-lime-500/20 blur-[150px]" />
-      <div className="pointer-events-none absolute bottom-[-14%] left-[-10%] h-[460px] w-[460px] animate-blob-slow rounded-full bg-orange-500/20 blur-[140px]" />
-      <div className="pointer-events-none absolute left-1/3 top-1/3 h-[320px] w-[320px] animate-blob-delay rounded-full bg-navy-500/30 blur-[130px]" />
+      {/* Fondo sobrio: grid tenue y un solo resplandor de marca */}
+      <div className="pointer-events-none absolute inset-0 bg-grid-faint opacity-50" />
+      <div className="pointer-events-none absolute -top-40 right-[-8%] h-[520px] w-[520px] rounded-full bg-lime-500/15 blur-[150px]" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-navy-900 to-transparent" />
-
-      {/* Ruta de aprendizaje — elemento de firma */}
-      <svg
-        className="pointer-events-none absolute inset-x-0 top-0 hidden h-full w-full opacity-80 lg:block"
-        viewBox="0 0 1280 700"
-        fill="none"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <motion.path
-          d="M -40 120 C 220 60, 340 260, 620 200 S 980 40, 1320 140"
-          stroke="url(#routeGradient)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeDasharray="10 14"
-          className="route-path"
-          initial={{ strokeDashoffset: 1400 }}
-          animate={{ strokeDashoffset: 0 }}
-          transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-        />
-        <motion.circle
-          cx="1320"
-          cy="140"
-          r="5"
-          fill="#C6FA3C"
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{ opacity: 1, scale: [0, 1.6, 1] }}
-          transition={{ delay: 2.4, duration: 0.6 }}
-        />
-        <defs>
-          <linearGradient id="routeGradient" x1="0" y1="0" x2="1280" y2="0">
-            <stop offset="0%" stopColor="#C6FA3C" stopOpacity="0" />
-            <stop offset="15%" stopColor="#C6FA3C" />
-            <stop offset="55%" stopColor="#FF7A29" />
-            <stop offset="100%" stopColor="#C6FA3C" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-      </svg>
 
       {/* Mascota — flota a la derecha en pantallas grandes */}
       <motion.div
@@ -84,16 +51,22 @@ export function Hero() {
 
       <div className="container relative">
         <div className="mx-auto max-w-3xl text-center">
-          <motion.div
+          <motion.a
+            href={GOOGLE_MAPS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="glass-panel mb-6 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-lime-400"
+            className="glass-panel mb-6 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:border-lime-500/40"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            Instructores certificados en Monterrey
-            <ShieldCheck className="h-3.5 w-3.5" />
-          </motion.div>
+            <span className="flex gap-0.5" aria-hidden="true">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="h-3.5 w-3.5 fill-lime-500 text-lime-500" />
+              ))}
+            </span>
+            5.0 · 29 opiniones en Google
+          </motion.a>
 
           <motion.h1
             initial={{ opacity: 0, y: 18 }}
@@ -143,21 +116,14 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
           >
-            <WhatsAppButton
-              label="Agenda tu primera clase"
-              message="Hola, quiero agendar mi primera clase de manejo 🚗"
-              className="btn-shine h-14 px-8 text-[15px] shadow-[0_10px_40px_-8px_rgba(37,211,102,0.55)]"
-            />
-            <Button
-              asChild
-              size="lg"
-              variant="outlineLight"
-              className="btn-shine"
-            >
+            <Button asChild size="lg" variant="primary" className="btn-shine">
               <a href="#paquetes" className="group">
-                Ver paquetes
+                Ver paquetes y precios
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
+            </Button>
+            <Button asChild size="lg" variant="outlineLight">
+              <a href="/simulacro-examen-manejo-monterrey">Simulacro de examen gratis</a>
             </Button>
           </motion.div>
 
@@ -187,26 +153,14 @@ export function Hero() {
                 <p className="font-display text-2xl font-bold text-white md:text-3xl">
                   <AnimatedCounter
                     value={stat.value}
+                    prefix={stat.prefix}
                     suffix={stat.suffix}
-                    decimals={stat.decimals ?? 0}
                     animateValue={stat.count}
                   />
                 </p>
                 <p className="mt-1 text-xs text-white/50">{stat.label}</p>
               </div>
             ))}
-            <div className="flex items-center gap-1 text-center">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <motion.span
-                  key={i}
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.6 + i * 0.08, type: "spring", stiffness: 300 }}
-                >
-                  <Star className="h-4 w-4 fill-lime-500 text-lime-500" />
-                </motion.span>
-              ))}
-            </div>
           </motion.div>
         </div>
       </div>

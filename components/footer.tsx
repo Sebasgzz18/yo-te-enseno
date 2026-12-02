@@ -13,13 +13,13 @@ function TikTokIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 const LINKS = [
-  { href: "/#beneficios", label: "Beneficios" },
-  { href: "/#por-que-elegirnos", label: "Por qué elegirnos" },
   { href: "/#paquetes", label: "Paquetes" },
   { href: "/#como-funciona", label: "Cómo funciona" },
+  { href: "/#por-que-elegirnos", label: "Por qué elegirnos" },
   { href: "/simulacro-examen-manejo-monterrey", label: "Simulacro de examen" },
-  { href: "/#testimonios", label: "Testimonios" },
-  { href: "/#preguntas-frecuentes", label: "FAQ" },
+  { href: "/#testimonios", label: "Opiniones" },
+  { href: "/#galeria", label: "Galería" },
+  { href: "/#preguntas-frecuentes", label: "Preguntas frecuentes" },
 ];
 
 export function Footer() {
