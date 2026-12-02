@@ -6,22 +6,45 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  MessageCircle,
   RotateCcw,
-  Send,
   ShieldCheck,
   SignpostBig,
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { cn, whatsappUrlWithMessage } from "@/lib/utils";
 import { EXAM_PASSING_SCORE, QUIZ_ITEMS, TEXT_SECTION_LENGTH } from "@/lib/exam-data";
 import { TrafficSignIcon } from "@/components/traffic-sign-icon";
 
-type Stage = "intro" | "quiz" | "lead" | "results";
+type Stage = "intro" | "quiz" | "results";
+type Experience = "nunca" | "poco" | "ya";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+// Paquete que recomendamos según qué tanto ha manejado la persona.
+const EXPERIENCE_OPTIONS: {
+  id: Experience;
+  label: string;
+  pkg: { name: string; price: string; detail: string };
+}[] = [
+  {
+    id: "nunca",
+    label: "Nunca he manejado",
+    pkg: { name: "Avanzado", price: "4,699", detail: "6 días de clases y 9 horas de práctica" },
+  },
+  {
+    id: "poco",
+    label: "He manejado un poco",
+    pkg: { name: "Básico", price: "3,899", detail: "5 días de clases y 7 horas de práctica" },
+  },
+  {
+    id: "ya",
+    label: "Ya manejo, busco mi licencia",
+    pkg: { name: "Express", price: "1,999", detail: "3 días de clases y 3 horas de práctica" },
+  },
+];
 
 export function ExamSimulator() {
   const [stage, setStage] = React.useState<Stage>("intro");
@@ -29,8 +52,8 @@ export function ExamSimulator() {
   const [answers, setAnswers] = React.useState<(number | null)[]>(
     Array(QUIZ_ITEMS.length).fill(null)
   );
-  const [name, setName] = React.useState("");
-  const [phone, setPhone] = React.useState("");
+  const [experience, setExperience] = React.useState<Experience | null>(null);
+  const [showReview, setShowReview] = React.useState(false);
 
   const totalQuestions = QUIZ_ITEMS.length;
   const currentQuestion = QUIZ_ITEMS[currentIndex];
@@ -51,6 +74,19 @@ export function ExamSimulator() {
 
   const passed = score >= EXAM_PASSING_SCORE;
 
+  const missed = React.useMemo(
+    () =>
+      QUIZ_ITEMS.map((item, index) => ({ item, index, answer: answers[index] })).filter(
+        ({ item, answer }) => answer !== item.correctIndex
+      ),
+    [answers]
+  );
+  const textScore = answers
+    .slice(0, TEXT_SECTION_LENGTH)
+    .filter((a, i) => a === QUIZ_ITEMS[i].correctIndex).length;
+  const signScore = score - textScore;
+  const recommended = EXPERIENCE_OPTIONS.find((o) => o.id === experience)?.pkg ?? null;
+
   function selectOption(optionIndex: number) {
     setAnswers((prev) => {
       const next = [...prev];
@@ -61,27 +97,26 @@ export function ExamSimulator() {
 
   function goNext() {
     if (isLastQuestion) {
-      setStage("lead");
+      setStage("results");
     } else {
       setCurrentIndex((i) => i + 1);
     }
   }
 
-  function handleLeadSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const message = `Hola, acabo de terminar el simulacro de examen teórico en la página.
-Nombre: ${name}
-Teléfono: ${phone}
-Resultado: ${score}/${totalQuestions} (${passed ? "Aprobado" : "No aprobado"})
-Me gustaría más información sobre sus cursos 🚗`;
+  // Solo se abre WhatsApp cuando la persona elige un paquete a propósito.
+  function handleWhatsApp() {
+    if (!recommended) return;
+    const level = EXPERIENCE_OPTIONS.find((o) => o.id === experience)?.label.toLowerCase();
+    const message = `Hola, hice el simulacro en la página (${score}/${totalQuestions}) y quiero información para contratar el paquete ${recommended.name} ($${recommended.price}). Mi nivel: ${level}. 🚗`;
     window.open(whatsappUrlWithMessage(message), "_blank", "noopener,noreferrer");
-    setStage("results");
   }
 
   function reset() {
     setStage("intro");
     setCurrentIndex(0);
     setAnswers(Array(QUIZ_ITEMS.length).fill(null));
+    setExperience(null);
+    setShowReview(false);
   }
 
   return (
@@ -246,62 +281,6 @@ Me gustaría más información sobre sus cursos 🚗`;
           </motion.div>
         )}
 
-        {stage === "lead" && (
-          <motion.form
-            key="lead"
-            onSubmit={handleLeadSubmit}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            <h2 className="text-center font-display text-2xl font-bold text-navy-900">
-              ¡Ya terminaste! Un último paso
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-center text-[15px] leading-relaxed text-ink-500">
-              Déjanos tus datos para mostrarte tu resultado y platicar contigo
-              por WhatsApp sobre cómo seguir preparándote.
-            </p>
-
-            <div className="mt-7 flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="exam-name">Nombre</Label>
-                <Input
-                  id="exam-name"
-                  placeholder="¿Cómo te llamas?"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="exam-phone">Teléfono</Label>
-                <Input
-                  id="exam-phone"
-                  type="tel"
-                  placeholder="81 0000 0000"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              size="lg"
-              variant="primary"
-              className="btn-shine mt-7 w-full"
-            >
-              Ver mi resultado
-              <Send className="h-4 w-4" />
-            </Button>
-            <p className="mt-3 text-center text-xs text-ink-300">
-              Al continuar, abriremos WhatsApp con tu resultado listo para
-              enviarnos.
-            </p>
-          </motion.form>
-        )}
-
         {stage === "results" && (
           <motion.div
             key="results"
@@ -337,10 +316,130 @@ Me gustaría más información sobre sus cursos 🚗`;
                 : "No te preocupes, es justo para eso el simulacro. En Yo Te Enseño te ayudamos a repasar la teoría hasta que la domines."}
             </p>
 
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg" variant="primary" className="btn-shine">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              <span className="rounded-full bg-orange-500/10 px-3 py-1 text-xs font-semibold text-navy-900">
+                Conocimientos {textScore}/{TEXT_SECTION_LENGTH}
+              </span>
+              <span className="rounded-full bg-lime-500/15 px-3 py-1 text-xs font-semibold text-navy-900">
+                Señales {signScore}/{totalQuestions - TEXT_SECTION_LENGTH}
+              </span>
+            </div>
+
+            {missed.length > 0 ? (
+              <div className="mt-6 text-left">
+                <button
+                  type="button"
+                  onClick={() => setShowReview((v) => !v)}
+                  className="flex w-full items-center justify-between rounded-2xl border border-ink-100 bg-white px-4 py-3 text-sm font-semibold text-navy-900 transition-colors hover:border-navy-900/20"
+                  aria-expanded={showReview}
+                >
+                  Ver las {missed.length} que fallaste, con la respuesta correcta
+                  <ChevronDown
+                    className={cn(
+                      "h-4 w-4 transition-transform",
+                      showReview && "rotate-180"
+                    )}
+                  />
+                </button>
+
+                {showReview && (
+                  <ol className="mt-3 flex flex-col gap-3">
+                    {missed.map(({ item, index, answer }) => (
+                      <li
+                        key={index}
+                        className="rounded-2xl border border-ink-100 bg-white p-4"
+                      >
+                        <div className="flex items-start gap-3">
+                          {item.type === "sign" && (
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white p-2 ring-1 ring-ink-100">
+                              <TrafficSignIcon sign={item.sign} className="h-full w-full" />
+                            </div>
+                          )}
+                          <p className="text-sm font-semibold leading-snug text-navy-900">
+                            <span className="mr-1.5 text-ink-300">{index + 1}.</span>
+                            {item.question}
+                          </p>
+                        </div>
+                        <p className="mt-3 flex items-start gap-2 text-sm text-ink-500">
+                          <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-orange-500" strokeWidth={2} />
+                          <span>
+                            Tu respuesta:{" "}
+                            {answer === null ? "sin responder" : item.options[answer]}
+                          </span>
+                        </p>
+                        <p className="mt-1.5 flex items-start gap-2 text-sm font-medium text-navy-900">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-600" strokeWidth={2} />
+                          <span>Correcta: {item.options[item.correctIndex]}</span>
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            ) : (
+              <p className="mt-6 text-sm font-semibold text-lime-600">
+                Sin ningún error. Perfecto.
+              </p>
+            )}
+
+            <div className="mt-8 rounded-2xl border border-ink-100 bg-white p-5 text-left md:p-6">
+              <h3 className="font-display text-lg font-bold text-navy-900">
+                ¿Quieres aprender a manejar?
+              </h3>
+              <p className="mt-1 text-sm text-ink-500">
+                Cuéntanos tu nivel y te decimos qué paquete te conviene. Todos
+                incluyen tu día de teoría en nuestras oficinas.
+              </p>
+
+              <div className="mt-4 flex flex-col gap-2">
+                {EXPERIENCE_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setExperience(option.id)}
+                    className={cn(
+                      "rounded-xl border px-4 py-3 text-left text-sm transition-all duration-200",
+                      experience === option.id
+                        ? "border-lime-500 bg-lime-500/10 font-semibold text-navy-900"
+                        : "border-ink-100 text-ink-700 hover:border-navy-900/20"
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+
+              {recommended && (
+                <div className="mt-4 rounded-xl bg-navy-900 p-4 text-white">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-lime-400">
+                    Te recomendamos
+                  </p>
+                  <div className="mt-1 flex items-baseline justify-between gap-3">
+                    <p className="font-display text-lg font-bold">
+                      Paquete {recommended.name}
+                    </p>
+                    <p className="font-display text-lg font-bold">${recommended.price}</p>
+                  </div>
+                  <p className="mt-1 text-xs text-white/70">
+                    {recommended.detail}, 1 hora de simulador y examen teórico.
+                  </p>
+                  <Button
+                    size="lg"
+                    variant="primary"
+                    className="btn-shine mt-4 w-full"
+                    onClick={handleWhatsApp}
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Quiero este paquete
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button asChild size="lg" variant="outline">
                 <a href="/#paquetes">
-                  Ver paquetes
+                  Ver todos los paquetes
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </Button>
