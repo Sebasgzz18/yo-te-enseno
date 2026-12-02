@@ -9,7 +9,7 @@ import { AnimatedCounter } from "@/components/animated-counter";
 
 const STATS = [
   { value: 1200, suffix: "+", label: "alumnos titulados", count: true },
-  { value: 4.9, suffix: "/5", label: "calificación promedio", decimals: 1, count: false },
+  { value: 5.0, suffix: "/5", label: "calificación en Google", decimals: 1, count: false },
   { value: 100, suffix: "%", label: "autos con doble pedal", count: false },
 ];
 
