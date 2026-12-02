@@ -8,9 +8,9 @@ import { WhatsAppButton } from "@/components/whatsapp-button";
 import { AnimatedCounter } from "@/components/animated-counter";
 
 const STATS = [
-  { value: 1200, suffix: "+", label: "alumnos titulados" },
-  { value: 4.9, suffix: "/5", label: "calificación promedio", decimals: 1 },
-  { value: 100, suffix: "%", label: "autos con doble pedal" },
+  { value: 1200, suffix: "+", label: "alumnos titulados", count: true },
+  { value: 4.9, suffix: "/5", label: "calificación promedio", decimals: 1, count: false },
+  { value: 100, suffix: "%", label: "autos con doble pedal", count: false },
 ];
 
 export function Hero() {
@@ -189,6 +189,7 @@ export function Hero() {
                     value={stat.value}
                     suffix={stat.suffix}
                     decimals={stat.decimals ?? 0}
+                    animateValue={stat.count}
                   />
                 </p>
                 <p className="mt-1 text-xs text-white/50">{stat.label}</p>
