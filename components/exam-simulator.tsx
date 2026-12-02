@@ -23,6 +23,27 @@ type Experience = "nunca" | "poco" | "ya";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
 
+// Opciones como "Ambas" o "Todas las anteriores" solo tienen sentido al final.
+const FIXED_LAST = /^(ambas|todas|ninguna)\b/i;
+
+const IDENTITY_ORDERS = QUIZ_ITEMS.map((q) => q.options.map((_, i) => i));
+
+// Para cada pregunta devuelve el orden en que se muestran las opciones
+// (índices originales). Se genera al empezar cada intento, nunca al renderizar,
+// para no romper la hidratación del servidor.
+function buildOrders(): number[][] {
+  return QUIZ_ITEMS.map((q) => {
+    const movable: number[] = [];
+    const fixed: number[] = [];
+    q.options.forEach((option, i) => (FIXED_LAST.test(option) ? fixed : movable).push(i));
+    for (let i = movable.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [movable[i], movable[j]] = [movable[j], movable[i]];
+    }
+    return [...movable, ...fixed];
+  });
+}
+
 // Paquete que recomendamos según qué tanto ha manejado la persona.
 const EXPERIENCE_OPTIONS: {
   id: Experience;
@@ -54,6 +75,7 @@ export function ExamSimulator() {
   );
   const [experience, setExperience] = React.useState<Experience | null>(null);
   const [showReview, setShowReview] = React.useState(false);
+  const [orders, setOrders] = React.useState<number[][]>(IDENTITY_ORDERS);
 
   const totalQuestions = QUIZ_ITEMS.length;
   const currentQuestion = QUIZ_ITEMS[currentIndex];
@@ -164,7 +186,10 @@ export function ExamSimulator() {
               size="lg"
               variant="primary"
               className="btn-shine mt-7"
-              onClick={() => setStage("quiz")}
+              onClick={() => {
+                setOrders(buildOrders());
+                setStage("quiz");
+              }}
             >
               Comenzar simulacro
               <ArrowRight className="h-4 w-4" />
@@ -234,13 +259,14 @@ export function ExamSimulator() {
             </h3>
 
             <div className="mt-6 flex flex-col gap-3">
-              {currentQuestion.options.map((option, i) => {
-                const selected = answers[currentIndex] === i;
+              {orders[currentIndex].map((originalIndex, position) => {
+                const option = currentQuestion.options[originalIndex];
+                const selected = answers[currentIndex] === originalIndex;
                 return (
                   <button
                     key={option}
                     type="button"
-                    onClick={() => selectOption(i)}
+                    onClick={() => selectOption(originalIndex)}
                     className={cn(
                       "flex items-center gap-3 rounded-2xl border px-4 py-4 text-left text-[15px] transition-all duration-200",
                       selected
@@ -259,7 +285,7 @@ export function ExamSimulator() {
                       {selected ? (
                         <CheckCircle2 className="h-4.5 w-4.5" strokeWidth={2.4} />
                       ) : (
-                        OPTION_LETTERS[i]
+                        OPTION_LETTERS[position]
                       )}
                     </span>
                     {option}
