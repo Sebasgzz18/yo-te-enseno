@@ -4,30 +4,26 @@ import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
 import { SpotlightCard } from "@/components/spotlight-card";
 
+// Reseñas reales, escritas a mano por los alumnos en las tarjetas de la
+// oficina. Se transcriben con ortografía corregida y solo nombre + inicial.
 const TESTIMONIALS = [
   {
-    name: "Daniela R.",
-    role: "Alumna, paquete Avanzado",
+    name: "Briseida H.",
+    role: "Alumna, paquete Express",
     quote:
-      "Le tenía pánico al volante y mi instructor tuvo muchísima paciencia conmigo. Hoy manejo sola todos los días.",
+      "Excelente atención, muy buenos precios, tienen buena información y te capacitan muy bien. 10/10.",
   },
   {
-    name: "Andrés M.",
+    name: "José Adrián",
+    role: "Alumno, paquete Básico",
+    quote:
+      "Me encantó el trato de cada una de las personas que me atendieron. Clases con demasiado aprendizaje donde en todo momento te sientes con confianza.",
+  },
+  {
+    name: "Gastón C.",
     role: "Alumno, paquete Express",
     quote:
-      "Ya sabía manejar pero necesitaba perder el miedo a las avenidas grandes. En pocas clases sentí un cambio enorme.",
-  },
-  {
-    name: "Karla V.",
-    role: "Alumna, paquete Básico",
-    quote:
-      "Me encantó que pasaran por mí y que las clases fueran a mi ritmo, sin prisas ni comparaciones con nadie más.",
-  },
-  {
-    name: "Jorge L.",
-    role: "Alumno, paquete Premium",
-    quote:
-      "El acompañamiento hasta el examen fue clave. Aprobé a la primera gracias a la preparación teórica y práctica.",
+      "Al principio estaba un poco nervioso por cómo maneja la gente aquí en Monterrey, pero el simulador y mi instructora, muy profesional y muy paciente, me ayudaron mucho.",
   },
 ];
 
@@ -53,11 +49,11 @@ export function Testimonials() {
             transition={{ delay: 0.05 }}
             className="mt-4 text-balance font-display text-3xl font-bold tracking-tight text-navy-900 md:text-[2.75rem]"
           >
-            Historias reales de quienes ya perdieron el miedo
+            Lo que dicen nuestros alumnos
           </motion.h2>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-3">
           {TESTIMONIALS.map((testimonial, index) => (
             <motion.div
               key={testimonial.name}
